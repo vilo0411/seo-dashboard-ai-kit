@@ -15,6 +15,10 @@ conversation (from `seodash-diagnose` or `seodash-opportunities`); otherwise col
   cannibalization.
 - `get_content_decay(days=90)`, `get_dataset('pruning')`: content to refresh, merge or prune.
 - `get_onpage_seo(only_issues=true)`: on-page gaps on the top pages.
+- `get_technical_analysis`: technical issues from the last saved audit (blocking fixes go first).
+- `get_conversion_breakdown(channel='Organic Search')` when GA4 is linked: which topics convert, so
+  impact can be counted in leads.
+- `get_cost_cpl` when the site keeps a cost ledger: current CPL SEO vs Ads, for the business case.
 - If a recent drop is unexplained, run the `seodash-diagnose` steps first. A roadmap that ignores an
   active loss is wrong.
 
@@ -55,12 +59,14 @@ Each ticket gets acceptance criteria and a **measurement plan**:
 - the baseline value now;
 - the check date: about 4 weeks after deploy for on-page changes, 8–12 weeks for content.
 
-Remind the user to log an annotation in the dashboard when it ships, so `seodash-measure` and
-`get_annotation_impact` can evaluate it.
+When it ships, log it so `get_annotation_impact` can evaluate it: `create_annotation` for a change,
+`record_content_audit` for a batch of published articles (both need a token with `annotations:write`;
+otherwise remind the user to log it in the dashboard).
 
 ## Output
 
-1. **Plan summary**: expected impact of the 30-day block, and the three things to start this week.
+1. **Plan summary**: expected impact of the 30-day block (clicks, and leads when GA4 is linked), and
+   the three things to start this week.
 2. **Backlog table**: # · item · pages/queries · evidence · impact (clicks/month) · C · E · score ·
    window.
 3. **Roadmap**: 30 / 60 / 90 lists in order.

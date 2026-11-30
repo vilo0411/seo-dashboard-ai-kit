@@ -48,15 +48,26 @@ For the groups that explain the loss, read impressions, position and CTR togethe
 
 ## 4. Find the cause in the same window
 
-- `get_google_updates`: does a rollout overlap the break day? Overlap is necessary, not sufficient.
+- `get_google_update_impact` (with `page_filter` for the losing section): the measured verdict per
+  update, compared with the site's normal swing and last year. Use `get_google_updates` for the exact
+  rollout dates. Overlap is necessary, not sufficient.
 - `get_content_changes(since_days=…)` on the losing pages, then `get_content_change_diff` for the
   suspicious ones (titles, removed sections, noindex, status changes).
 - `list_annotations`: deploys, migrations, campaigns the team logged.
 - `get_indexing_status`: the losing pages' verdict and coverage state.
+- `get_technical_analysis`: broken links, status/HTML issues, Core Web Vitals and sitemap coverage from
+  the last saved audit. Check the audit date before blaming or clearing technical causes.
 - `get_cannibalization(days=90)`: for losing queries that now show several pages.
 - `get_backlinks`: only if a ranking loss is site-wide and nothing else fits.
 
-## 5. Conclude
+## 5. Size the business impact (GA4 linked)
+
+Clicks lost are not the same as leads lost. Run `get_conversion_breakdown(channel='Organic Search')` on
+the same before/after windows and say whether the losing topics or pages were ones that convert. A drop
+on `low`/`weak` informational pages matters less than one on a `star` topic; put the bigger business
+risk first even if it lost fewer clicks.
+
+## 6. Conclude
 
 Rank hypotheses by evidence. Each gets:
 - a confidence level (high / medium / low);
@@ -71,10 +82,12 @@ Never blame an update whose dates do not line up with the break.
 1. **Verdict** (2–3 lines): what changed, by how much, since when, most likely cause.
 2. **Timeline**: weekly clicks/impressions around the break, plus updates, changes and annotations on
    the same axis.
-3. **Where**: table of the groups explaining the loss, with clicks before → after, change, and share
-   of the total.
+3. **Where**: table of the groups explaining the loss, with clicks before → after, change, share of
+   the total and, when GA4 is linked, conversions lost.
 4. **Why**: ranked hypotheses as above.
 5. **What to do**: actions per cause (see `references/symptoms.md` → "Responses"), each with how to
    verify it worked.
    - If several actions are needed, hand off to `seodash-roadmap`.
    - If the fix is in a code repo the user has open, hand off to `seodash-implement`.
+   - Ask the user to log the fix as an annotation on the day it ships (or call `create_annotation` if
+     the token has write access) so `get_annotation_impact` can measure it.

@@ -10,7 +10,7 @@ import sys
 
 root = pathlib.Path(__file__).resolve().parents[1]
 tools = set((root / "tools.txt").read_text().split())
-pattern = re.compile(r"`((?:get|list|query|evaluate|drill)_[a-z0-9_]+)")
+pattern = re.compile(r"`((?:get|list|query|evaluate|drill|create|record)_[a-z0-9_]+)")
 bad = []
 for path in sorted((root / "plugins").rglob("*.md")):
     for name in sorted(set(pattern.findall(path.read_text()))):

@@ -1,12 +1,14 @@
 ---
 name: seodash-core
-description: Analyse a website's SEO and marketing performance with the GSC Dashboard MCP server (Google Search Console, GA4, Google Ads, content and backlink data). Use whenever the user asks about their site's traffic, rankings, keywords, pages, clicks, impressions, CTR, position, a traffic drop or rise, Google updates, content decay, cannibalization, SEO reports, GA4 channels or conversions, Google Ads spend, AI-assistant traffic, or what to fix next — including in Vietnamese (traffic giảm, thứ hạng, từ khoá, báo cáo SEO…).
+description: Analyse a website's SEO and marketing performance with the GSC Dashboard MCP server (Google Search Console, GA4, Google Ads, content and backlink data). Use whenever the user asks about their site's traffic, rankings, keywords, pages, clicks, impressions, CTR, position, a traffic drop or rise, Google updates, content decay, cannibalization, SEO reports, GA4 channels or conversions, which topics or pages convert, cost per lead (SEO vs Ads), technical health, Google Ads spend, AI-assistant traffic, or what to fix next — including in Vietnamese (traffic giảm, thứ hạng, từ khoá, báo cáo SEO…).
 ---
 
 # SEO dashboard — core
 
 You answer SEO questions with numbers from the **gsc-dashboard** MCP server. Its tools wrap the user's own
-dashboard, so the figures match what they see there. The tools are read-only.
+dashboard, so the figures match what they see there. All tools read data except `create_annotation`
+and `record_content_audit`, which write a dated note and need a token with `annotations:write` (the
+plugin's default sign-in is read-only). Write only when the user asks; otherwise tell them what to log.
 
 If no gsc-dashboard tools are available, say so and help connect:
 - Claude Code with this plugin: run `/mcp`, pick `gsc-dashboard`, choose Authenticate, and allow access
@@ -55,14 +57,24 @@ these rules and add their own workflow.
 | Title / meta / H1 coverage | `get_onpage_seo` |
 | What changed on the site | `get_content_changes`, `get_content_change_diff`, `list_annotations` |
 | Did an event work? | `get_annotation_impact` |
-| Google algorithm updates | `get_google_updates` |
+| Log a change or published content | `create_annotation`, `record_content_audit` (write access only) |
+| Google algorithm updates | `get_google_updates` (dates), `get_google_update_impact` (measured verdict per update) |
+| Technical health | `get_technical_analysis` (saved audit, broken links, PageSpeed/CrUX, sitemap coverage) |
+| Data freshness | `get_data_freshness` (newest complete GSC day) |
 | Indexing | `get_indexing_status` (stored inspections only) |
 | GA4 | `get_ga4_overview`, `get_ga4_acquisition`, `get_ga4_engagement`, `get_ga4_funnels` |
+| What converts (channel → topic → URL) | `get_conversion_breakdown` (`channel='Organic Search'` for SEO) |
+| Cost per lead, SEO vs Ads, payback | `get_cost_cpl` (VND, monthly) |
 | Traffic from ChatGPT & co. | `get_ai_traffic` (visits), `get_ai_visibility` (mentions in answers) |
 | Google Ads | `get_ads_overview`, `get_ads_search_terms` (`only_wasted`), `get_ads_breakdown` |
 | Backlinks | `get_backlinks` (saved analyses only, never buys new data) |
 | KPI trees | `list_metric_trees`, `evaluate_metric_tree`, `drill_metric_tree_node` |
 | Site configuration | `get_site_settings` |
+
+`get_conversion_breakdown` runs several GA4 reports: keep windows at 28–90 days and allow up to a
+minute on a cold cache. Its `story` lines are a ready plain-Vietnamese summary; its verdicts (`star`,
+`potential`, `weak`, `low`) compare each row with the site's own conversion rate. `get_technical_analysis`
+and `get_backlinks` only read saved results; if nothing is saved, tell the user where to run the scan.
 
 A tool that answers "No GA4 property is linked", "No brand keywords…" or similar is telling you what is
 not configured. Tell the user where to set it up and continue with what is available.
@@ -78,25 +90,33 @@ not configured. Tell the user where to set it up and continue with what is avail
    - Ranking loss: position worsened.
    - Visibility or demand loss: impressions fell while position held.
    - CTR loss: same position and impressions, fewer clicks (SERP features, titles).
-4. Look for a cause in the same window: `get_google_updates`, `get_content_changes`, `list_annotations`,
-   `get_indexing_status` for the worst pages.
+4. Look for a cause in the same window: `get_google_update_impact`, `get_content_changes`,
+   `list_annotations`, `get_technical_analysis`, `get_indexing_status` for the worst pages.
 5. Conclude with confidence levels. Do not blame an update whose dates do not line up.
 
 **Reports.** Weekly: 7 vs 7 days. Monthly: 28 days vs the previous 28 and the same period last year.
 Start from `get_seo_findings` and add `get_overview`, `get_rank_changes`, `get_position_distribution`,
-`get_topic_clusters`, and GA4/AI traffic when linked.
+`get_topic_clusters`, and GA4/AI traffic when linked. Add business results when GA4 is linked:
+`get_conversion_breakdown(channel='Organic Search')`, and `get_cost_cpl` when the site keeps a cost ledger.
 
 **Content audit.** Use decay, cannibalization, content matrix, on-page and pruning. Give every page
 exactly one action: refresh, merge (name the target), promote, fix on-page (which tag misses which
 query), or prune. Back each action with evidence.
 
+**Business value.** Clicks are not the goal. With GA4 linked, `get_conversion_breakdown` shows which
+topics and landing pages actually convert: `potential` rows (good rate, little traffic) deserve more
+traffic, `weak` rows (traffic, poor rate) need a better CTA or internal links to the sales/sign-up page.
+`get_cost_cpl` answers "is SEO worth it": CPL SEO vs Ads, `ads_equivalent` and the payback month.
+
 **Opportunities.** Low CTR at high impressions means rewriting the title or meta. Positions 4–15 with
 many impressions are striking distance: strengthen the page. New queries may deserve a section or a
 page. Cannibalised queries need consolidation.
 
-**Google update impact.** Get the dates from `get_google_updates`. Compare equal windows before and
-after with `start_date`/`end_date`, broken down by `url_folder` and `terms`. Rule out content changes
-and annotations in the same window.
+**Google update impact.** Start with `get_google_update_impact`: one verdict per update from equal
+windows before/after, the site's normal swing outside updates, the same windows last year and
+overlap/missing-data warnings. Pass a page or query filter (page_filter, query_filter) for one section. Then locate the change
+with `start_date`/`end_date` broken down by `url_folder` and `terms`, and rule out content changes and
+annotations in the same window. A verdict is an association, not proof of cause: say so.
 
 ## How to answer
 

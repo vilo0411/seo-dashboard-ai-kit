@@ -47,9 +47,19 @@ computed as in `references/estimates.md`. Gains are estimates; say so once, not 
 6. **AI search** (only if GA4 is linked): `get_ai_traffic`. Pages that AI assistants send visitors to
    are worth strengthening; for a deeper look use `seodash-ai-search`.
 
+7. **Conversion gaps** (only if GA4 is linked).
+   - `get_conversion_breakdown(channel='Organic Search', days=90)`.
+   - `potential` topics and URLs (conversion rate above the site's, little traffic): push traffic to
+     them — striking-distance queries on those pages come first, then internal links from big pages.
+   - `weak` topics and URLs with a lot of traffic: the gain is conversions, not clicks. Fix the CTA,
+     add internal links to the sign-up or product page, match the offer to the intent. Use the
+     row's missed-conversions figure as the estimate.
+
 ## Prioritise
 
-Score each opportunity as gain × confidence ÷ effort (scales in `references/estimates.md`). Merge
+Score each opportunity as gain × confidence ÷ effort (scales in `references/estimates.md`). When GA4
+is linked, rank click gains on converting pages (`star`/`potential`) above the same gain on pages that
+never convert, and show the expected conversions next to the clicks. Merge
 duplicates: when the same page appears in several sources, list it once with all its queries.
 
 ## Output
