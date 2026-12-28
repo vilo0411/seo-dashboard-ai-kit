@@ -1,6 +1,6 @@
 ---
 name: seodash-core
-description: Analyse a website's SEO and marketing performance with the GSC Dashboard MCP server (Google Search Console, GA4, Google Ads, content and backlink data). Use whenever the user asks about their site's traffic, rankings, keywords, pages, clicks, impressions, CTR, position, a traffic drop or rise, Google updates, content decay, cannibalization, SEO reports, GA4 channels or conversions, which topics or pages convert, cost per lead (SEO vs Ads), technical health, Google Ads spend, AI-assistant traffic, or what to fix next — including in Vietnamese (traffic giảm, thứ hạng, từ khoá, báo cáo SEO…).
+description: Analyse a website's SEO and marketing performance with the GSC Dashboard MCP server (Google Search Console, GA4, Google Ads, Facebook Ads, content and backlink data). Use whenever the user asks about their site's traffic, rankings, keywords, pages, clicks, impressions, CTR, position, a traffic drop or rise, Google updates, content decay, cannibalization, SEO reports, GA4 channels or conversions, which topics or pages convert, cost per lead (SEO vs Ads), technical health, Google Ads or Facebook/Meta Ads spend, AI Overviews / AI Mode, AI-assistant traffic, AI crawler access, or what to fix next — including in Vietnamese (traffic giảm, thứ hạng, từ khoá, báo cáo SEO…).
 ---
 
 # SEO dashboard — core
@@ -66,7 +66,10 @@ these rules and add their own workflow.
 | What converts (channel → topic → URL) | `get_conversion_breakdown` (`channel='Organic Search'` for SEO) |
 | Cost per lead, SEO vs Ads, payback | `get_cost_cpl` (VND, monthly) |
 | Traffic from ChatGPT & co. | `get_ai_traffic` (visits), `get_ai_visibility` (mentions in answers) |
+| Google AI Overviews / AI Mode | `get_google_ai_performance` (clicks, impressions, share of all Search) |
+| Can AI crawlers read the site? | `get_ai_readiness` (saved audit + AI bot log) |
 | Google Ads | `get_ads_overview`, `get_ads_search_terms` (`only_wasted`), `get_ads_breakdown` |
+| Facebook / Instagram Ads | `get_meta_ads` (`level='campaign'`, `'adset'` or `'ad'`) |
 | Backlinks | `get_backlinks` (saved analyses only, never buys new data) |
 | KPI trees | `list_metric_trees`, `evaluate_metric_tree`, `drill_metric_tree_node` |
 | Site configuration | `get_site_settings` |
@@ -107,6 +110,21 @@ query), or prune. Back each action with evidence.
 topics and landing pages actually convert: `potential` rows (good rate, little traffic) deserve more
 traffic, `weak` rows (traffic, poor rate) need a better CTA or internal links to the sales/sign-up page.
 `get_cost_cpl` answers "is SEO worth it": CPL SEO vs Ads, `ads_equivalent` and the payback month.
+
+**AI search.** Keep the sources apart; they measure different things.
+- `get_google_ai_performance`: Google's own numbers for AI Overviews and AI Mode together. They are a
+  subset of all Search, so report a share and never add them to `get_overview`. There are no queries,
+  no positions and no split between the two features. Data starts 2026-05-18, so an earlier comparison
+  is not available.
+- `get_ai_traffic`: GA4 visits from AI assistants. `get_ai_visibility`: how often tracked answers
+  mention or cite the site.
+- `get_ai_readiness`: whether AI bots can reach and read the pages. Fix issues in the order given, P0
+  first. Quote `scanned_at`. A null `audit` or `bot_log` means not checked, not healthy: the user runs
+  the scan or uploads logs under Technical. Blocking training bots is a business choice, not an error.
+
+**Facebook Ads.** `get_meta_ads` returns Meta's own attribution, which does not match GA4: name the
+source, and do not add its leads to GA4 leads. Reach counts people, so never sum it across rows or
+days. Money is in the account's currency (`meta.currency`), which may not be VND.
 
 **Opportunities.** Low CTR at high impressions means rewriting the title or meta. Positions 4–15 with
 many impressions are striking distance: strengthen the page. New queries may deserve a section or a

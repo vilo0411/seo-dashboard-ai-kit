@@ -4,6 +4,7 @@ evaluate_metric_tree
 get_ads_breakdown
 get_ads_overview
 get_ads_search_terms
+get_ai_readiness
 get_ai_traffic
 get_ai_visibility
 get_annotation_impact
@@ -22,9 +23,11 @@ get_ga4_acquisition
 get_ga4_engagement
 get_ga4_funnels
 get_ga4_overview
+get_google_ai_performance
 get_google_update_impact
 get_google_updates
 get_indexing_status
+get_meta_ads
 get_new_lost_rankings
 get_onpage_seo
 get_opportunities

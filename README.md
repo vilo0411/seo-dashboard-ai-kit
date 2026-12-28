@@ -1,8 +1,8 @@
 # SEO Dashboard AI Kit
 
 Kết nối Claude (và các AI khác) với dữ liệu SEO thật của bạn trong
-[GSC Dashboard](https://tool.nguyenvietloc.com): Search Console, GA4, Google Ads, content changes,
-backlinks. Kèm một bộ skill để **phân tích kết quả → tìm nguyên nhân và cơ hội → lên kế hoạch → triển
+[GSC Dashboard](https://tool.nguyenvietloc.com): Search Console, GA4, Google Ads, Facebook Ads,
+hiện diện trên AI, content changes, backlinks. Kèm một bộ skill để **phân tích kết quả → tìm nguyên nhân và cơ hội → lên kế hoạch → triển
 khai → đo lại**.
 
 Repo này chỉ chứa phần dùng chung (cấu hình MCP + skill). Dashboard và dữ liệu vẫn nằm ở
