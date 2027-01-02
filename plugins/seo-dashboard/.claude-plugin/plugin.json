@@ -1,10 +1,10 @@
 {
   "name": "seo-dashboard",
-  "version": "0.4.0",
-  "description": "GSC Dashboard MCP connection plus SEO analysis skills: diagnose traffic changes, find opportunities, plan and implement fixes, report.",
+  "version": "0.5.0",
+  "description": "GSC Dashboard MCP connection plus SEO and marketing skills: compare websites, review every channel, diagnose traffic changes, find opportunities, plan the work.",
   "author": {
     "name": "Loc Nguyen"
   },
   "homepage": "https://github.com/vilo0411/seo-dashboard-ai-kit",
-  "keywords": ["seo", "search-console", "ga4", "google-ads", "mcp"]
+  "keywords": ["seo", "search-console", "ga4", "google-ads", "facebook-ads", "marketing", "mcp"]
 }

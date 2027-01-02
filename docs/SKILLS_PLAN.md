@@ -19,7 +19,7 @@ của chính bạn.
    tin và công sức.
 4. **Kết thúc bằng hành động.** Mỗi việc nêu rõ: sửa gì, ở đâu, vì sao, ai làm, đo lại bằng gì và khi nào.
 5. **Đúng ngôn ngữ người dùng.** Skill viết bằng tiếng Anh (cho model), trả lời theo ngôn ngữ người hỏi.
-6. **Chỉ đọc.** MCP hiện chỉ có quyền đọc. Thay đổi trên site chỉ xảy ra khi bạn yêu cầu skill
+6. **Chỉ đọc, trừ ghi chú.** MCP chỉ ghi được ghi chú sự kiện, khi kết nối có quyền đó. Thay đổi trên site chỉ xảy ra khi bạn yêu cầu skill
    `seodash-implement` sửa code trong repo đang mở.
 
 ## Kiến trúc
@@ -30,6 +30,7 @@ plugins/seo-dashboard/
 ├─ skills/
 │  ├─ seodash-core/          nền tảng: quy ước dữ liệu, bản đồ tool, chuẩn trình bày
 │  ├─ seodash-portfolio/     tổng quan mọi dự án, chọn dự án cần xử lý trước
+│  ├─ seodash-marketing/     mọi kênh: kết quả, chi phí, mục tiêu tháng
 │  ├─ seodash-diagnose/      truy nguyên nhân tăng/giảm traffic
 │  ├─ seodash-opportunities/ cơ hội từ khoá, CTR, striking distance, cannibalization, paid↔organic
 │  ├─ seodash-content/       audit & chiến lược nội dung, brief trang mới
@@ -57,21 +58,15 @@ quyết định, template) để ở `references/` và chỉ nạp khi cần, nh
   - Chuẩn trình bày.
 - **Các skill khác:** đều giả định core đã được nạp.
 
-### 2. `seodash-portfolio` — "dự án nào cần tôi nhất tuần này?"
-- **Kích hoạt:** "tổng quan các dự án", "site nào đang có vấn đề", "tuần này nên tập trung vào đâu".
-- **Các bước:**
-  1. `list_properties`.
-  2. Với từng site: `get_seo_findings(days=28)` và `get_overview(compare_mode)` (tuần và tháng).
-  3. Chấm điểm sức khoẻ, gồm:
-     - xu hướng click;
-     - mức độ nghiêm trọng của các finding;
-     - số click bị đe doạ;
-     - tình trạng dữ liệu (thiếu GA4, property bị `forbidden`).
-- **Đầu ra:**
-  - Bảng xếp hạng các dự án: trạng thái, 1 dòng lý do, việc tiếp theo.
-  - 3 dự án cần xử lý trước.
-- **Cần thêm ở MCP (nên làm):** tool `get_portfolio_summary` trả KPI của mọi property trong một lần
-  gọi, thay vì N×2 lần gọi.
+### 2. `seodash-portfolio` — "website nào cần tôi nhất tuần này?" (v0.5.0)
+- **Kích hoạt:** nhiều website, "tổng quan các dự án", "site nào đang có vấn đề".
+- **Các bước:** `compare_sites` một lần → tách "xấu" khỏi "không đọc được" → xếp theo mức thiệt hại → giải
+  thích 2–3 website đầu bằng `get_snapshot`, `list_tasks`, `get_search_report`.
+
+### 2b. `seodash-marketing` — "kênh nào hiệu quả?" (v0.5.0)
+- **Kích hoạt:** báo cáo marketing, chi phí mỗi kết quả, mục tiêu tháng, chia ngân sách.
+- **Các bước:** `get_marketing_overview` → đi sâu đúng chỗ cần → không trộn số GA4 với số của nền tảng quảng cáo →
+  đề xuất, có đối chiếu `list_tasks` và `get_forecast`.
 
 ### 3. `seodash-diagnose` — "vì sao traffic giảm/tăng?"
 - **Kích hoạt:** traffic giảm hoặc tăng đột ngột, mất thứ hạng, "chuyện gì xảy ra với site X".
@@ -188,7 +183,8 @@ quyết định, template) để ở `references/` và chỉ nạp khi cần, nh
 
 | Lệnh | Skill | Ví dụ |
 |---|---|---|
-| `/seo-check` | portfolio | tổng quan mọi dự án |
+| `/seo-check [không gian]` | portfolio | so sánh các website |
+| `/marketing-check [site]` | marketing | mọi kênh, chi phí, mục tiêu |
 | `/seo-why [site]` | diagnose | vì sao traffic thay đổi |
 | `/seo-wins [site]` | opportunities | quick wins |
 | `/seo-content [site]` | content | audit nội dung |
@@ -196,7 +192,7 @@ quyết định, template) để ở `references/` và chỉ nạp khi cần, nh
 | `/seo-implement` | implement | sửa code theo roadmap trong repo đang mở |
 | `/seo-report [site] [week\|month]` | report | báo cáo |
 
-Trên Claude.ai, 6 prompt của MCP đóng vai trò tương đương các lệnh này.
+Trên Claude.ai, 8 prompt của MCP đóng vai trò tương đương các lệnh này.
 
 ## Phân phối
 
@@ -214,9 +210,10 @@ Trên Claude.ai, 6 prompt của MCP đóng vai trò tương đương các lệnh
 |---|---|---|
 | A | Repo, plugin, MCP OAuth, `seodash-core`, README/INSTALL, Action đóng gói zip | xong (v0.1.0) |
 | B | `seodash-diagnose`, `seodash-opportunities`, `seodash-roadmap` + `/seo-why`, `/seo-wins`, `/seo-plan` | xong (v0.2.0) |
-| C | `seodash-content`, `seodash-report`, `seodash-measure` | tiếp theo |
-| D | `seodash-implement`, `seodash-portfolio`, `seodash-ai-search` | |
-| E | Bổ sung MCP: `get_portfolio_summary`, quyền ghi annotation (scope `write`) để ghi lại việc đã triển khai | |
+| C | Theo cấu trúc mới của dashboard: `seodash-portfolio`, `seodash-marketing`, `/seo-check`, `/marketing-check`; core, diagnose, opportunities, roadmap dùng công cụ mới; CI kiểm tra cả tham số | xong (v0.5.0) |
+| D | `seodash-content`, `seodash-report`, `seodash-measure` | tiếp theo |
+| E | `seodash-implement`, `seodash-ai-search` | |
+| F | MCP: quyền đổi trạng thái việc cần làm | |
 
 ## Đánh giá chất lượng
 
