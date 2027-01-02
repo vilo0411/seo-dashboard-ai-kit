@@ -32,14 +32,14 @@ computed as in `references/estimates.md`. Gains are estimates; say so once, not 
    - `get_new_lost_rankings` (bucket `new_query`).
    - `query_search_analytics(dimensions=['query'], compare_mode='prev_period', sort_by='click_change')`.
    - If the query has impressions but no page targets it (it lands on a generic page), propose a section
-     or a new page. A full brief is `seodash-content`'s job.
+     or a new page, with its intent, main queries and outline.
 4. **Cannibalization.** Unblock a ranking.
    - `get_cannibalization(days=90)`, starting with high severity and many clicks.
    - Choose the primary page (most clicks, best intent fit). Merge and 301, re-target, or de-optimise the
      others.
 5. **Paid ↔ organic** (only if Google Ads is linked).
-   - `get_ads_search_terms(sort_by='cost')` crossed with organic positions from
-     `query_search_analytics(dimensions=['query'], query_match='regex', query_value='term1|term2…')`.
+   - `get_search_report(report='paid_vs_organic')`: queries that rank and are also paid for, already joined.
+   - `get_ads_search_terms(sort_by='conversions')` for terms that sell but are not in that list.
    - Paying for terms already ranking 1–3 organically: test lowering the bid.
    - Terms that convert in Ads but rank poorly organically: SEO targets with proven value.
    - `get_ads_search_terms(only_wasted=true)`: negative-keyword candidates, which also tells you the
@@ -55,6 +55,8 @@ computed as in `references/estimates.md`. Gains are estimates; say so once, not 
    - `get_conversion_breakdown(channel='Organic Search', days=90)`.
    - `potential` topics and URLs (conversion rate above the site's, little traffic): push traffic to
      them — striking-distance queries on those pages come first, then internal links from big pages.
+   - `get_search_report(report='query_conversions')`: which queries those results likely come from. Shared
+     out by clicks, so use it to choose between queries, not to promise leads.
    - `weak` topics and URLs with a lot of traffic: the gain is conversions, not clicks. Fix the CTA,
      add internal links to the sign-up or product page, match the offer to the intent. Use the
      row's missed-conversions figure as the estimate.
@@ -64,7 +66,7 @@ computed as in `references/estimates.md`. Gains are estimates; say so once, not 
 Score each opportunity as gain × confidence ÷ effort (scales in `references/estimates.md`). When GA4
 is linked, rank click gains on converting pages (`star`/`potential`) above the same gain on pages that
 never convert, and show the expected conversions next to the clicks. Merge
-duplicates: when the same page appears in several sources, list it once with all its queries.
+duplicates and drop what `list_tasks` already lists as doing: when the same page appears in several sources, list it once with all its queries.
 
 ## Output
 
@@ -73,5 +75,5 @@ duplicates: when the same page appears in several sources, list it once with all
    impressions) · change to make · estimated clicks per month · effort · confidence.
 3. **Details** for the top 5: the exact proposed title/meta, or section outline, or merge target and
    redirect.
-4. **Next step**: hand off to `seodash-roadmap` to schedule it, or to `seodash-implement` if the site's
-   code is open.
+4. **Next step**: hand off to `seodash-roadmap` to schedule it, or, if the site's code is open, offer to make
+   the title and on-page changes there.

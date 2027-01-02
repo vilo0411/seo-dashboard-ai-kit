@@ -10,6 +10,9 @@ conversation (from `seodash-diagnose` or `seodash-opportunities`); otherwise col
 
 ## 1. Collect findings (skip what is already known)
 
+- `list_tasks(status='all')` first: what is open, who owns it, what was skipped on purpose. Keep owners and
+  due dates; do not bring back a `skipped` task without new evidence. An area whose `state` is not
+  `checked` is unknown, not clean.
 - `get_seo_findings(days=28)`: rule-based issues ranked by clicks at stake.
 - The opportunity sources from `seodash-opportunities`: low CTR, striking distance, new queries,
   cannibalization.
@@ -19,6 +22,9 @@ conversation (from `seodash-diagnose` or `seodash-opportunities`); otherwise col
 - `get_conversion_breakdown(channel='Organic Search')` when GA4 is linked: which topics convert, so
   impact can be counted in leads.
 - `get_cost_cpl` when the site keeps a cost ledger: current CPL SEO vs Ads, for the business case.
+- `get_marketing_overview`: monthly targets and how far off they are. A plan should close that gap.
+- `get_forecast(months=3)`: where clicks and leads go if nothing is done, the baseline the plan is measured
+  against. Quote its error (`mape`).
 - If a recent drop is unexplained, run the `seodash-diagnose` steps first. A roadmap that ignores an
   active loss is wrong.
 
@@ -65,13 +71,14 @@ otherwise remind the user to log it in the dashboard).
 
 ## Output
 
-1. **Plan summary**: expected impact of the 30-day block (clicks, and leads when GA4 is linked), and
-   the three things to start this week.
+1. **Plan summary**: expected impact of the 30-day block (clicks, and leads when GA4 is linked) on top of
+   the forecast, whether that reaches the target, and the three things to start this week.
 2. **Backlog table**: # · item · pages/queries · evidence · impact (clicks/month) · C · E · score ·
    window.
 3. **Roadmap**: 30 / 60 / 90 lists in order.
 4. **Tickets**: for the 30-day items, in the template. Offer the rest on request.
 5. **Risks and open questions**: missing data, assumptions made, decisions the user must take.
 
-When the user wants the tickets elsewhere, format them as GitHub Issues, Jira or Notion markdown. If the
-user has the site's code open, offer `seodash-implement` for the 30-day items.
+When the user wants the tickets elsewhere, format them as GitHub Issues, Jira or Notion markdown. Tasks
+cannot be changed from here: ask the user to set owner, due date and status on the dashboard's
+"Việc cần làm" page. If the site's code is open, offer to make the 30-day changes there.

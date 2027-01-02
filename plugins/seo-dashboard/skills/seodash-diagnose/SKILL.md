@@ -11,13 +11,19 @@ stop going deeper once a cause explains the change with high confidence.
 ## 1. Confirm the change and date it
 
 - `get_overview(days=56, trend='week')` and `get_seo_findings(days=28)`: size, direction, which KPIs moved.
-- `query_search_analytics(dimensions=['date'], days=90)`: find the break day. Classify the shape using
+- `get_search_report(report='anomalies', days=90)`: days far from their usual level. Confirm the break day
+  with `query_search_analytics(dimensions=['date'], days=90)`. Classify the shape using
   `references/symptoms.md` → "Shapes".
 - Seasonal site? Repeat with `compare_mode='same_period_ly'`. If last year shows the same dip, say so and stop.
 - Too small to matter? Under ~10% change or under ~50 clicks/week counts as noise. Say that rather than
   inventing a cause.
 
 ## 2. Locate it
+
+Start with `get_search_report(report='traffic_drivers', dimension='page')`, then `dimension='query'`: gains and
+losses reconciled with the site total. `unallocated_*` is the part Google does not attribute to any query;
+if it explains most of the change, say so and work with pages. It compares with the previous period or
+last year and takes no page filter, so use the cuts below for sections and themes.
 
 Use the same window before vs after the break (`start_date`/`end_date`, equal lengths), with
 `compare_mode='prev_period'` and `sort_by='click_change', sort_dir='asc'`:
@@ -54,6 +60,8 @@ For the groups that explain the loss, read impressions, position and CTR togethe
 - `get_content_changes(since_days=…)` on the losing pages, then `get_content_change_diff` for the
   suspicious ones (titles, removed sections, noindex, status changes).
 - `list_annotations`: deploys, migrations, campaigns the team logged.
+- `list_tasks`: whether the team already found and is fixing it.
+- `get_keyword_tracking`: when the followed keywords dropped, day by day (if the site has a set).
 - `get_indexing_status`: the losing pages' verdict and coverage state.
 - `get_technical_analysis`: broken links, status/HTML issues, Core Web Vitals and sitemap coverage from
   the last saved audit. Check the audit date before blaming or clearing technical causes.
@@ -63,6 +71,9 @@ For the groups that explain the loss, read impressions, position and CTR togethe
 - `get_backlinks`: only if a ranking loss is site-wide and nothing else fits.
 
 ## 5. Size the business impact (GA4 linked)
+
+Check first that it is an organic problem: if `get_marketing_overview` shows every channel down, the cause is
+demand, tracking or the site itself, not rankings.
 
 Clicks lost are not the same as leads lost. Run `get_conversion_breakdown(channel='Organic Search')` on
 the same before/after windows and say whether the losing topics or pages were ones that convert. A drop
@@ -90,6 +101,6 @@ Never blame an update whose dates do not line up with the break.
 5. **What to do**: actions per cause (see `references/symptoms.md` → "Responses"), each with how to
    verify it worked.
    - If several actions are needed, hand off to `seodash-roadmap`.
-   - If the fix is in a code repo the user has open, hand off to `seodash-implement`.
+   - If the site's code is open, offer to make the fix there, one small change at a time.
    - Ask the user to log the fix as an annotation on the day it ships (or call `create_annotation` if
      the token has write access) so `get_annotation_impact` can measure it.
