@@ -57,6 +57,8 @@ For the groups that explain the loss, read impressions, position and CTR togethe
 - `get_indexing_status`: the losing pages' verdict and coverage state.
 - `get_technical_analysis`: broken links, status/HTML issues, Core Web Vitals and sitemap coverage from
   the last saved audit. Check the audit date before blaming or clearing technical causes.
+- `get_google_ai_performance` (same windows): for a CTR loss with steady positions. A rising AI share of
+  impressions supports the AI Overviews explanation but does not prove it: the data has no queries.
 - `get_cannibalization(days=90)`: for losing queries that now show several pages.
 - `get_backlinks`: only if a ranking loss is site-wide and nothing else fits.
 

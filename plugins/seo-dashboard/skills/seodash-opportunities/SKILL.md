@@ -44,8 +44,12 @@ computed as in `references/estimates.md`. Gains are estimates; say so once, not 
    - Terms that convert in Ads but rank poorly organically: SEO targets with proven value.
    - `get_ads_search_terms(only_wasted=true)`: negative-keyword candidates, which also tells you the
      intent to avoid in content.
-6. **AI search** (only if GA4 is linked): `get_ai_traffic`. Pages that AI assistants send visitors to
-   are worth strengthening; for a deeper look use `seodash-ai-search`.
+6. **AI search.**
+   - `get_ai_readiness` first: a P0 or P1 access issue blocks every other gain here.
+   - `get_google_ai_performance`: pages and topics already shown in AI Overviews / AI Mode. Strengthen
+     those with many AI impressions and few clicks. It has no query data, so take the queries from
+     `query_search_analytics` for the same page.
+   - `get_ai_traffic` (only if GA4 is linked): pages that AI assistants send visitors to.
 
 7. **Conversion gaps** (only if GA4 is linked).
    - `get_conversion_breakdown(channel='Organic Search', days=90)`.
